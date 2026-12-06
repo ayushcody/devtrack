@@ -101,4 +101,32 @@ describe("keepCompleteSentences", () => {
   it("keeps text that already ends with a complete sentence", () => {
     expect(keepCompleteSentences("One. Two? Three!")).toBe("One. Two? Three!");
   });
+
+  it("treats the Devanagari danda as the end of a sentence", () => {
+    // Hindi replies end sentences with "।", not ".", so a cut-off Hindi reply
+    // used to lose every sentence and the summary was dropped.
+    expect(
+      keepCompleteSentences(
+        "आपने इस हफ्ते 23 PR मर्ज किए। आपकी स्ट्रीक 6 दिन की है। औसत मर्ज"
+      )
+    ).toBe("आपने इस हफ्ते 23 PR मर्ज किए। आपकी स्ट्रीक 6 दिन की है।");
+    expect(keepCompleteSentences("पहला वाक्य॥ दूसरा अधूरा")).toBe("पहला वाक्य॥");
+  });
+
+  it("still handles Hindi text that mixes danda and Latin punctuation", () => {
+    expect(
+      keepCompleteSentences("बहुत बढ़िया! आपका औसत 1.6 दिन है। अगला हफ्ता")
+    ).toBe("बहुत बढ़िया! आपका औसत 1.6 दिन है।");
+  });
+});
+
+describe("readGroqText with a Hindi reply", () => {
+  it("keeps the complete sentences of a cut-off Hindi reply", () => {
+    expect(
+      readGroqText(
+        completion("आपकी स्ट्रीक 6 दिन की है। इस हफ्ते आपने कई", "length"),
+        "test"
+      )
+    ).toBe("आपकी स्ट्रीक 6 दिन की है।");
+  });
 });
